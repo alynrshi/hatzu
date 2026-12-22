@@ -1,0 +1,16 @@
+{
+  "name": "𐔌՞. .՞𐦯 ˖ hatzu .ᐟ ۶ৎ",
+  "short_name": "hatzu .ᐟ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff5f8",
+  "theme_color": "#ec4899",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
