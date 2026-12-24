@@ -3,18 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>𐔌՞. .՞𐦯 ˖ hatzu .ᐟ ۶ৎ</title>
+  <title>hatzu .'</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.png">
   <meta name="theme-color" content="#ec4899">
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #fff5f8; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #fff5f8; font-family: sans-serif; }
+    iframe { position: relative; z-index: 2; width: 100%; height: 100%; border: none; display: block; }
+    #loader {
+      position: fixed; inset: 0; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      color: #ec4899; font-weight: 700; font-size: 14px;
+    }
+    #retryBtn {
+      display: none; background: #ec4899; color: #fff; border: none;
+      padding: 10px 18px; border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwnQ4PqcRuK_u5RXNC5vj4pl-T6alp1YWjRBI4kdvh3Ue4PH0cJYYygN50aWccR7TzK/exec" allow="clipboard-write"></iframe>
+  <div id="loader">
+    <span>✨ Cargando hatzu...</span>
+    <button id="retryBtn" onclick="reloadApp()">🔄 Recargar</button>
+  </div>
+  <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbwnQ4PqcRuK_u5RXNC5vj4pl-T6alp1YWjRBI4kdvh3Ue4PH0cJYYygN50aWccR7TzK/exec" allow="clipboard-write"></iframe>
   <script>
+    const frame = document.getElementById('appFrame');
+    const retryBtn = document.getElementById('retryBtn');
+    let loadTimer = setTimeout(() => { retryBtn.style.display = 'inline-block'; }, 6000);
+
+    frame.addEventListener('load', () => {
+      clearTimeout(loadTimer);
+      retryBtn.style.display = 'none';
+    });
+
+    function reloadApp() {
+      retryBtn.style.display = 'none';
+      const base = frame.src.split('?')[0];
+      frame.src = base + '?t=' + Date.now();
+      clearTimeout(loadTimer);
+      loadTimer = setTimeout(() => { retryBtn.style.display = 'inline-block'; }, 6000);
+    }
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
