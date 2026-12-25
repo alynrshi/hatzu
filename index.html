@@ -31,7 +31,10 @@
     });
 
     window.addEventListener("message", (event) => {
-      const data = event.data || {};
+  const data = event.data || {};
+  if (data.type === "HATZU_DISTRACTION" && Notification.permission === "granted") {
+    new Notification("⚠️ ¡Vuelve a tu sesión de estudio!", { body: "Saliste de hatzu durante tu Modo Concentración.", icon: "icon.png" });
+  }
       if (data.type === "HATZU_USER" && data.username) {
         OneSignalDeferred.push(async function(OneSignal) {
           try {
