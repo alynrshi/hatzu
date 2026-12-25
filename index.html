@@ -21,25 +21,50 @@
     }
   </style>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "34652be9-d7a7-4407-bdc7-a6260cabb1d9",
-      notifyButton: { enable: false }
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "34652be9-d7a7-4407-bdc7-a6260cabb1d9",
+        notifyButton: { enable: false }
+      });
     });
-    window.addEventListener("message", async (event) => {
+
+    window.addEventListener("message", (event) => {
       const data = event.data || {};
       if (data.type === "HATZU_USER" && data.username) {
-        await OneSignal.login(String(data.username).toLowerCase());
+        OneSignalDeferred.push(async function(OneSignal) {
+          try {
+            await OneSignal.login(String(data.username).toLowerCase());
+            if (data.role) OneSignal.User.addTag("role", String(data.role).toLowerCase());
+          } catch (e) {}
+        });
       }
       if (data.type === "HATZU_ENABLE_PUSH") {
-        if (data.username) await OneSignal.login(String(data.username).toLowerCase());
-        await OneSignal.Notifications.requestPermission();
+        OneSignalDeferred.push(async function(OneSignal) {
+          try {
+            if (data.username) await OneSignal.login(String(data.username).toLowerCase());
+            await OneSignal.Slidedown.promptPush({ force: true });
+            const perm = Notification.permission;
+            if (event.source) {
+              event.source.postMessage({
+                type: "HATZU_PUSH_STATUS",
+                status: perm === "granted" ? "granted" : (perm === "denied" ? "denied" : "prompt")
+              }, "*");
+            }
+          } catch (e) {
+            if (event.source) {
+              event.source.postMessage({
+                type: "HATZU_PUSH_STATUS",
+                status: "error",
+                msg: e.message || String(e)
+              }, "*");
+            }
+          }
+        });
       }
     });
-  });
-</script>
+  </script>
 </head>
 <body>
   <div id="loader">
@@ -66,10 +91,6 @@
       frame.src = base + '?t=' + Date.now();
       clearTimeout(loadTimer);
       loadTimer = setTimeout(() => { retryBtn.style.display = 'inline-block'; }, 6000);
-    }
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
     }
   </script>
 </body>
