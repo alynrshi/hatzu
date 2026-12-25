@@ -66,8 +66,22 @@
       });
     });
 
-    window.addEventListener("message", (event) => {
+   window.addEventListener("message", (event) => {
       const data = event.data || {};
+      if (data.type === "HATZU_GET_PUSH_DIAG") {
+        OneSignalDeferred.push(async function(OneSignal) {
+          const swReady = !!(navigator.serviceWorker && (await navigator.serviceWorker.getRegistrations()).length);
+          if (event.source) {
+            event.source.postMessage({
+              type: "HATZU_PUSH_DIAG",
+              permission: ("Notification" in window) ? Notification.permission : "unsupported",
+              optedIn: !!(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn),
+              externalId: (OneSignal.User && OneSignal.User.externalId) || "",
+              swReady: swReady
+            }, "*");
+          }
+        });
+      }
       if (data.type === "HATZU_FOCUS_STATE") {
         hatzuFocusActive = !!data.active;
       }
