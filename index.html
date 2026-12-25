@@ -20,6 +20,26 @@
       padding: 10px 18px; border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
   </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "34652be9-d7a7-4407-bdc7-a6260cabb1d9",
+      notifyButton: { enable: false }
+    });
+    window.addEventListener("message", async (event) => {
+      const data = event.data || {};
+      if (data.type === "HATZU_USER" && data.username) {
+        await OneSignal.login(String(data.username).toLowerCase());
+      }
+      if (data.type === "HATZU_ENABLE_PUSH") {
+        if (data.username) await OneSignal.login(String(data.username).toLowerCase());
+        await OneSignal.Notifications.requestPermission();
+      }
+    });
+  });
+</script>
 </head>
 <body>
   <div id="loader">
