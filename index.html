@@ -22,35 +22,58 @@
   </style>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
+    let hatzuFocusActive = false;
+    let lastDistractionNotif = 0;
+
+    function showDistractionNotif() {
+      if (Notification.permission !== "granted") return;
+      const now = Date.now();
+      if (now - lastDistractionNotif < 4000) return;
+      lastDistractionNotif = now;
+      const opts = {
+        body: "Saliste de hatzu durante tu Modo Concentración. ¡Vuelve a estudiar!",
+        icon: "icon.png",
+        badge: "icon.png",
+        vibrate: [250, 100, 250, 100, 250],
+        tag: "hatzu-distraction",
+        renotify: true,
+        requireInteraction: true
+      };
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.ready.then(reg => {
+          reg.showNotification("⚠️ ¡Vuelve a tu sesión de estudio!", opts);
+        }).catch(() => {
+          try { new Notification("⚠️ ¡Vuelve a tu sesión de estudio!", opts); } catch (e) {}
+        });
+      } else {
+        try { new Notification("⚠️ ¡Vuelve a tu sesión de estudio!", opts); } catch (e) {}
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && hatzuFocusActive) {
+        showDistractionNotif();
+      }
+    });
+
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
-  await OneSignal.init({
-    appId: "34652be9-d7a7-4407-bdc7-a6260cabb1d9",
-    serviceWorkerPath: "/hatzu/OneSignalSDKWorker.js",
-    serviceWorkerParam: { scope: "/hatzu/" },
-    notifyButton: { enable: false }
-  });
-});
+      await OneSignal.init({
+        appId: "34652be9-d7a7-4407-bdc7-a6260cabb1d9",
+        serviceWorkerPath: "/hatzu/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/hatzu/" },
+        notifyButton: { enable: false }
+      });
+    });
 
     window.addEventListener("message", (event) => {
-  const data = event.data || {};
-  if (data.type === "HATZU_DISTRACTION" && Notification.permission === "granted") {
-  const opts = {
-    body: "Saliste de hatzu durante tu Modo Concentración.",
-    icon: "icon.png",
-    tag: "hatzu-distraction",
-    renotify: true
-  };
-  if (navigator.serviceWorker) {
-    navigator.serviceWorker.ready.then(reg => {
-      reg.showNotification("⚠️ ¡Vuelve a tu sesión de estudio!", opts);
-    }).catch(() => {
-      try { new Notification("⚠️ ¡Vuelve a tu sesión de estudio!", opts); } catch (e) {}
-    });
-  } else {
-    try { new Notification("⚠️ ¡Vuelve a tu sesión de estudio!", opts); } catch (e) {}
-  }
-}
+      const data = event.data || {};
+      if (data.type === "HATZU_FOCUS_STATE") {
+        hatzuFocusActive = !!data.active;
+      }
+      if (data.type === "HATZU_DISTRACTION") {
+        showDistractionNotif();
+      }
       if (data.type === "HATZU_USER" && data.username) {
         OneSignalDeferred.push(async function(OneSignal) {
           try {
