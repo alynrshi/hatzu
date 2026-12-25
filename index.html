@@ -24,11 +24,13 @@
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "34652be9-d7a7-4407-bdc7-a6260cabb1d9",
-        notifyButton: { enable: false }
-      });
-    });
+  await OneSignal.init({
+    appId: "34652be9-d7a7-4407-bdc7-a6260cabb1d9",
+    serviceWorkerPath: "/hatzu/OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: "/hatzu/" },
+    notifyButton: { enable: false }
+  });
+});
 
     window.addEventListener("message", (event) => {
   const data = event.data || {};
