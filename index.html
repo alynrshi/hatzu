@@ -35,8 +35,22 @@
     window.addEventListener("message", (event) => {
   const data = event.data || {};
   if (data.type === "HATZU_DISTRACTION" && Notification.permission === "granted") {
-    new Notification("⚠️ ¡Vuelve a tu sesión de estudio!", { body: "Saliste de hatzu durante tu Modo Concentración.", icon: "icon.png" });
+  const opts = {
+    body: "Saliste de hatzu durante tu Modo Concentración.",
+    icon: "icon.png",
+    tag: "hatzu-distraction",
+    renotify: true
+  };
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.ready.then(reg => {
+      reg.showNotification("⚠️ ¡Vuelve a tu sesión de estudio!", opts);
+    }).catch(() => {
+      try { new Notification("⚠️ ¡Vuelve a tu sesión de estudio!", opts); } catch (e) {}
+    });
+  } else {
+    try { new Notification("⚠️ ¡Vuelve a tu sesión de estudio!", opts); } catch (e) {}
   }
+}
       if (data.type === "HATZU_USER" && data.username) {
         OneSignalDeferred.push(async function(OneSignal) {
           try {
